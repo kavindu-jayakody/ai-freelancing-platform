@@ -1,0 +1,20 @@
+<%- include('../partials/header') %>
+<h1>Projects</h1>
+<p><a class="button" href="/projects/new">Post a new project</a></p>
+
+<table>
+  <tr><th>#</th><th>Project</th><th>Client</th><th>Required skills</th><th class="num">Budget</th><th>Deadline</th><th>Status</th></tr>
+  <% if (!projects.length) { %><tr><td colspan="7" class="muted">No projects found.</td></tr><% } %>
+  <% projects.forEach(p => { %>
+  <tr>
+    <td><%= p.ProjectID %></td>
+    <td><a href="/projects/<%= p.ProjectID %>"><%= p.Title %></a></td>
+    <td><%= p.ClientName %></td>
+    <td class="small"><%= p.Skills || '-' %></td>
+    <td class="num"><%= money(p.Budget) %></td>
+    <td class="nowrap"><%= date(p.Deadline) %></td>
+    <td><span class="<%= badge(p.Status) %>"><%= p.Status %></span></td>
+  </tr>
+  <% }) %>
+</table>
+<%- include('../partials/footer') %>

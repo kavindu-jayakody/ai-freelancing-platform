@@ -1,0 +1,40 @@
+<%- include('partials/header') %>
+<h1>Home</h1>
+
+<h2>Platform summary</h2>
+<table class="summary">
+  <tr><td>Projects</td><td><%= stats.Projects %> (<%= stats.OpenProjects %> open, <%= stats.InProgress %> in progress, <%= stats.Completed %> completed)</td></tr>
+  <tr><td>Freelancers</td><td><%= stats.Freelancers %></td></tr>
+  <tr><td>Clients</td><td><%= stats.Clients %></td></tr>
+  <tr><td>Pending proposals</td><td><%= stats.PendingProposals %></td></tr>
+  <tr><td>Total payments</td><td><%= money(stats.PaymentVolume) %></td></tr>
+  <tr><td>Platform fees earned</td><td><%= money(stats.PlatformRevenue) %></td></tr>
+  <tr><td>Open disputes</td><td><%= stats.OpenDisputes %></td></tr>
+</table>
+
+<h2>Latest projects</h2>
+<table>
+  <tr><th>Project</th><th>Client</th><th class="num">Budget</th><th>Status</th></tr>
+  <% recent.forEach(p => { %>
+  <tr>
+    <td><a href="/projects/<%= p.ProjectID %>"><%= p.Title %></a></td>
+    <td><%= p.ClientName %></td>
+    <td class="num"><%= money(p.Budget) %></td>
+    <td><span class="<%= badge(p.Status) %>"><%= p.Status %></span></td>
+  </tr>
+  <% }) %>
+</table>
+
+<h2>Top freelancers by earnings</h2>
+<table>
+  <tr><th>Freelancer</th><th>Job title</th><th>Rating</th><th class="num">Net earnings</th></tr>
+  <% topFreelancers.forEach(f => { %>
+  <tr>
+    <td><a href="/freelancers/<%= f.FreelancerID %>"><%= f.FreelancerName %></a></td>
+    <td><%= f.Headline %></td>
+    <td><%= f.AvgRating !== null ? Number(f.AvgRating).toFixed(2) : '-' %></td>
+    <td class="num"><%= money(f.NetEarnings) %></td>
+  </tr>
+  <% }) %>
+</table>
+<%- include('partials/footer') %>

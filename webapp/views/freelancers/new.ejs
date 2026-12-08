@@ -1,0 +1,41 @@
+<%- include('../partials/header') %>
+<p class="small"><a href="/freelancers">&lt; Back to freelancers</a></p>
+<h1>Add a Freelancer</h1>
+
+<form class="box" method="post" action="/freelancers">
+  <h3>Login details</h3>
+  <div class="cols">
+    <label>Email <input type="email" name="Email" maxlength="120" required></label>
+    <label>Password <input type="password" name="Password" minlength="6" required></label>
+  </div>
+  <div class="cols">
+    <label>Phone <input name="Phone" maxlength="20"></label>
+    <label>City <input name="City" maxlength="60"></label>
+    <label>Country <input name="Country" maxlength="60" value="Sri Lanka" required></label>
+  </div>
+
+  <h3>Profile</h3>
+  <div class="cols">
+    <label>First name <input name="FirstName" maxlength="50" required></label>
+    <label>Last name <input name="LastName" maxlength="50" required></label>
+  </div>
+  <label>Job title <input name="Headline" maxlength="120" required></label>
+  <label>About <textarea name="Bio" rows="2" maxlength="1000"></textarea></label>
+  <div class="cols">
+    <label>Hourly rate (USD) <input type="number" name="HourlyRate" min="1" step="0.01" required></label>
+    <label>Years of experience <input type="number" name="ExperienceYears" min="0" max="50" value="0"></label>
+  </div>
+
+  <h3>Skills</h3>
+  <div class="checks">
+    <% skills.forEach(s => { %>
+      <label><input type="checkbox" name="SkillIDs" value="<%= s.SkillID %>"><%= s.SkillName %></label>
+    <% }) %>
+  </div>
+  <label>Skill level
+    <select name="ProficiencyLevel"><option>Beginner</option><option selected>Intermediate</option><option>Advanced</option><option>Expert</option></select>
+  </label>
+
+  <button>Add freelancer</button>
+</form>
+<%- include('../partials/footer') %>

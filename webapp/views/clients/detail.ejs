@@ -1,0 +1,31 @@
+<%- include('../partials/header') %>
+<p class="small"><a href="/clients">&lt; Back to clients</a></p>
+<h1><%= c.ClientName %></h1>
+
+<table class="summary">
+  <tr><td>Type</td><td><%= c.ClientType %></td></tr>
+  <tr><td>Industry</td><td><%= c.Industry %></td></tr>
+  <tr><td>Location</td><td><%= c.City ? c.City + ', ' : '' %><%= c.Country %></td></tr>
+  <tr><td>Average rating</td><td><%= c.AvgRating !== null ? Number(c.AvgRating).toFixed(2) + ' / 5' : 'No reviews yet' %></td></tr>
+  <tr><td>Total paid</td><td><%= money(c.TotalPaid) %></td></tr>
+  <tr><td>Outstanding</td><td><%= money(c.TotalOutstanding) %></td></tr>
+</table>
+
+
+<h2>Account</h2>
+<form class="inline" method="post" action="/clients/<%= c.ClientID %>/account">
+  Account status: <span class="<%= badge(c.AccountStatus) %>"><%= c.AccountStatus %></span>
+  <select class="short-select" name="AccountStatus">
+    <option>Active</option><option>Suspended</option><option>Deactivated</option>
+  </select>
+  <button>Change</button>
+</form>
+
+<h2>Projects</h2>
+<table>
+  <tr><th>Project</th><th class="num">Budget</th><th>Deadline</th><th>Status</th></tr>
+  <% projects.forEach(p => { %>
+  <tr><td><a href="/projects/<%= p.ProjectID %>"><%= p.Title %></a></td><td class="num"><%= money(p.Budget) %></td><td class="nowrap"><%= date(p.Deadline) %></td><td><span class="<%= badge(p.Status) %>"><%= p.Status %></span></td></tr>
+  <% }) %>
+</table>
+<%- include('../partials/footer') %>

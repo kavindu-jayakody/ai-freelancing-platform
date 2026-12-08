@@ -1,0 +1,32 @@
+<%- include('../partials/header') %>
+<p class="small"><a href="/clients">&lt; Back to clients</a></p>
+<h1>Add a Client</h1>
+
+<form class="box" method="post" action="/clients">
+  <h3>Login details</h3>
+  <div class="cols">
+    <label>Email <input type="email" name="Email" maxlength="120" required></label>
+    <label>Password <input type="password" name="Password" minlength="6" required></label>
+  </div>
+  <div class="cols">
+    <label>Phone <input name="Phone" maxlength="20"></label>
+    <label>City <input name="City" maxlength="60"></label>
+    <label>Country <input name="Country" maxlength="60" value="Sri Lanka" required></label>
+  </div>
+
+  <h3>Client details</h3>
+  <div class="cols">
+    <label>Name <input name="ClientName" maxlength="100" required></label>
+    <label>Type
+      <select name="ClientType"><option>Organization</option><option>Individual</option></select>
+    </label>
+  </div>
+  <div class="cols">
+    <label>Industry <input name="Industry" maxlength="60" required></label>
+    <label>Website <input name="Website" maxlength="200"></label>
+    <label>Company reg. no. <input name="CompanyRegNo" maxlength="30"></label>
+  </div>
+
+  <button>Add client</button>
+</form>
+<%- include('../partials/footer') %>

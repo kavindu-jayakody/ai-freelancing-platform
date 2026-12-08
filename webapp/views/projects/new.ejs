@@ -1,0 +1,44 @@
+<%- include('../partials/header') %>
+<h1>Post a Project</h1>
+
+<form class="box" method="post" action="/projects">
+  <div class="cols">
+    <label>Client
+      <select name="ClientID" required>
+        <option value="">-- choose --</option>
+        <% clients.forEach(c => { %><option value="<%= c.ClientID %>"><%= c.ClientName %></option><% }) %>
+      </select>
+    </label>
+    <label>Service type
+      <select name="ServiceID">
+        <option value="">-- none --</option>
+        <% services.forEach(s => { %><option value="<%= s.ServiceID %>"><%= s.ServiceName %></option><% }) %>
+      </select>
+    </label>
+  </div>
+
+  <label>Title <input name="Title" maxlength="150" required></label>
+  <label>Description <textarea name="Description" rows="3" maxlength="2000" required></textarea></label>
+
+  <div class="cols">
+    <label>Budget (USD) <input type="number" name="Budget" min="1" step="0.01" required></label>
+    <label>Deadline <input type="date" name="Deadline" required></label>
+    <label>Experience level
+      <select name="ExperienceLevel"><option>Entry</option><option selected>Intermediate</option><option>Expert</option></select>
+    </label>
+  </div>
+
+  <label>Required skills</label>
+  <div class="checks">
+    <% skills.forEach(s => { %>
+      <label><input type="checkbox" name="SkillIDs" value="<%= s.SkillID %>"><%= s.SkillName %></label>
+    <% }) %>
+  </div>
+
+  <label>Requirements (one per line)
+    <textarea name="Requirements" rows="3"></textarea>
+  </label>
+
+  <button>Post project</button>
+</form>
+<%- include('../partials/footer') %>

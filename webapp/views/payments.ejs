@@ -1,0 +1,33 @@
+<%- include('partials/header') %>
+<h1>Payments</h1>
+
+<h2>Payment status by project</h2>
+<table>
+  <tr><th>Project</th><th>Client</th><th>Freelancer</th><th class="num">Agreed</th><th class="num">Paid</th><th class="num">Outstanding</th><th>Payment status</th></tr>
+  <% summary.forEach(s => { %>
+  <tr>
+    <td><a href="/projects/<%= s.ProjectID %>"><%= s.Title %></a></td>
+    <td><%= s.ClientName %></td>
+    <td><%= s.FreelancerName %></td>
+    <td class="num"><%= money(s.AgreedAmount) %></td>
+    <td class="num"><%= money(s.AmountPaid) %></td>
+    <td class="num"><%= money(s.OutstandingAmount) %></td>
+    <td><span class="<%= badge(s.PaymentStatus) %>"><%= s.PaymentStatus %></span></td>
+  </tr>
+  <% }) %>
+</table>
+
+<h2>All payments</h2>
+<table>
+  <tr><th>Date</th><th>Project</th><th>Type</th><th>Method</th><th class="num">Amount</th><th class="num">Platform fee</th><th>Status</th></tr>
+  <% payments.forEach(p => { %>
+  <tr>
+    <td class="nowrap"><%= date(p.PaymentDate) %></td>
+    <td><a href="/projects/<%= p.ProjectID %>"><%= p.Title %></a></td>
+    <td><%= p.PaymentType %></td><td><%= p.PaymentMethod %></td>
+    <td class="num"><%= money(p.Amount) %></td><td class="num"><%= money(p.PlatformFee) %></td>
+    <td><span class="<%= badge(p.Status) %>"><%= p.Status %></span></td>
+  </tr>
+  <% }) %>
+</table>
+<%- include('partials/footer') %>

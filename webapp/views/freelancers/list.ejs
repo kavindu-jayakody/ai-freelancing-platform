@@ -1,0 +1,48 @@
+<%- include('../partials/header') %>
+<h1>Freelancers</h1>
+<p><a class="button" href="/freelancers/new">Add a freelancer</a></p>
+
+<h2>Find freelancers by skill</h2>
+<form class="box" method="get" action="/freelancers">
+  <div class="checks">
+    <% skills.forEach(s => { %>
+      <label><input type="checkbox" name="skills" value="<%= s.SkillID %>" <%= selected.includes(s.SkillID) ? 'checked' : '' %>><%= s.SkillName %></label>
+    <% }) %>
+  </div>
+  <label class="inline"><input type="checkbox" name="matchAll" value="1" <%= matchAll ? 'checked' : '' %>>Must have all selected skills</label>
+  <button>Search</button>
+</form>
+
+<% if (matches) { %>
+<h3>Results (<%= matches.length %>)</h3>
+<table>
+  <tr><th>Freelancer</th><th>Matched skills</th><th>Rating</th><th class="num">Hourly rate</th><th>Availability</th></tr>
+  <% if (!matches.length) { %><tr><td colspan="5" class="muted">No freelancers found.</td></tr><% } %>
+  <% matches.forEach(m => { %>
+  <tr>
+    <td><a href="/freelancers/<%= m.FreelancerID %>"><%= m.FreelancerName %></a></td>
+    <td><%= m.MatchedSkillNames %></td>
+    <td><%= m.AvgRating !== null ? Number(m.AvgRating).toFixed(2) : '-' %></td>
+    <td class="num"><%= money(m.HourlyRate) %></td>
+    <td><span class="<%= badge(m.AvailabilityStatus) %>"><%= m.AvailabilityStatus %></span></td>
+  </tr>
+  <% }) %>
+</table>
+<% } %>
+
+<h2>All freelancers</h2>
+<table>
+  <tr><th>Freelancer</th><th>Job title</th><th>Rating</th><th class="num">Hourly rate</th><th class="num">Completed</th><th class="num">Net earnings</th><th>Availability</th></tr>
+  <% freelancers.forEach(f => { %>
+  <tr>
+    <td><a href="/freelancers/<%= f.FreelancerID %>"><%= f.FreelancerName %></a></td>
+    <td><%= f.Headline %></td>
+    <td><%= f.AvgRating !== null ? Number(f.AvgRating).toFixed(2) : '-' %></td>
+    <td class="num"><%= money(f.HourlyRate) %></td>
+    <td class="num"><%= f.CompletedAssignments %></td>
+    <td class="num"><%= money(f.NetEarnings) %></td>
+    <td><span class="<%= badge(f.AvailabilityStatus) %>"><%= f.AvailabilityStatus %></span></td>
+  </tr>
+  <% }) %>
+</table>
+<%- include('../partials/footer') %>

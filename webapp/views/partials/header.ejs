@@ -1,0 +1,36 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title><%= title %> - AI Freelance Platform</title>
+  <link rel="stylesheet" href="/style.css">
+</head>
+<body>
+<header class="topbar">
+  <div class="wrap">
+    <a href="/" class="logo">AI Freelance Platform</a>
+    <%
+      const nav = [
+        ['/', 'Home'],
+        ['/projects', 'Projects'],
+        ['/projects/new', 'Post Project'],
+        ['/freelancers', 'Freelancers'],
+        ['/clients', 'Clients'],
+        ['/payments', 'Payments'],
+        ['/reports', 'Reports'],
+        ['/admin', 'Admin']
+      ];
+      const active = href => href === '/' ? path === '/' :
+        (href === '/projects' ? (path.startsWith('/projects') && path !== '/projects/new') : path.startsWith(href));
+    %>
+    <nav>
+      <% nav.forEach(([href, label]) => { %>
+        <a href="<%= href %>" class="<%= active(href) ? 'active' : '' %>"><%= label %></a>
+      <% }) %>
+    </nav>
+  </div>
+</header>
+<main class="wrap">
+  <% if (msg) { %><p class="notice ok"><%= msg %></p><% } %>
+  <% if (err) { %><p class="notice error"><%= err %></p><% } %>

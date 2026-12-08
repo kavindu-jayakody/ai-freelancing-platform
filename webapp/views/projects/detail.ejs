@@ -1,0 +1,131 @@
+<%- include('../partials/header') %>
+<p class="small"><a href="/projects">&lt; Back to projects</a></p>
+<h1><%= project.Title %></h1>
+<p>Status: <span class="<%= badge(project.Status) %>"><%= project.Status %></span></p>
+
+<h2>Project details</h2>
+<table class="summary">
+  <tr><td>Client</td><td><a href="/clients/<%= project.ClientID %>"><%= project.ClientName %></a></td></tr>
+  <tr><td>Description</td><td><%= project.Description %></td></tr>
+  <tr><td>Service type</td><td><%= project.ServiceName || '-' %></td></tr>
+  <tr><td>Budget</td><td><%= money(project.Budget) %></td></tr>
+  <tr><td>Posted / Deadline</td><td><%= date(project.PostedDate) %> / <%= date(project.Deadline) %></td></tr>
+  <tr><td>Required skills</td><td><%= skills.length ? skills.map(s => s.SkillName).join(', ') : '-' %></td></tr>
+  <tr><td>Requirements</td><td>
+    <% if (!requirements.length) { %>-<% } %>
+    <% requirements.forEach(r => { %><%= r.RequirementNo %>. <%= r.RequirementText %><br><% }) %>
+  </td></tr>
+</table>
+
+<h2>Proposals</h2>
+<table>
+  <tr><th>Freelancer</th><th>Cover letter</th><th class="num">Bid</th><th class="num">Days</th><th>Status</th><th></th></tr>
+  <% if (!proposals.length) { %><tr><td colspan="6" class="muted">No proposals yet.</td></tr><% } %>
+  <% proposals.forEach(p => { %>
+  <tr>
+    <td><a href="/freelancers/<%= p.FreelancerID %>"><%= p.FreelancerName %></a></td>
+    <td class="small"><%= p.CoverLetter %></td>
+    <td class="num"><%= money(p.BidAmount) %></td>
+    <td class="num"><%= p.EstimatedDays %></td>
+    <td><span class="<%= badge(p.Status) %>"><%= p.Status %></span></td>
+    <td>
+      <% if (project.Status === 'Open' && ['Pending','Shortlisted'].includes(p.Status)) { %>
+        <form class="inline" method="post" action="/proposals/<%= p.ProposalID %>/accept"><button>Accept</button></form>
+      <% } %>
+    </td>
+  </tr>
+  <% }) %>
+</table>
+
+<% if (project.Status === 'Open' && freelancers.length) { %>
+<h3>Send a proposal</h3>
+<form class="box" method="post" action="/projects/<%= project.ProjectID %>/proposals">
+  <div class="cols">
+    <label>Freelancer
+      <select name="FreelancerID" required>
+        <% freelancers.forEach(f => { %><option value="<%= f.FreelancerID %>"><%= f.FreelancerName %></option><% }) %>
+      </select>
+    </label>
+    <label>Bid (USD) <input type="number" name="BidAmount" min="1" step="0.01" required></label>
+    <label>Estimated days <input type="number" name="EstimatedDays" min="1" max="365" required></label>
+  </div>
+  <label>Cover letter <textarea name="CoverLetter" rows="2" maxlength="2000" required></textarea></label>
+  <button>Send proposal</button>
+</form>
+<% } %>
+
+<% if (asg) { %>
+<h2>Assignment</h2>
+<table class="summary">
+  <tr><td>Freelancer</td><td><a href="/freelancers/<%= asg.FreelancerID %>"><%= asg.FreelancerName %></a></td></tr>
+  <tr><td>Status</td><td><span class="<%= badge(asg.Status) %>"><%= asg.Status %></span></td></tr>
+  <tr><td>Agreed amount</td><td><%= money(asg.AgreedAmount) %></td></tr>
+  <tr><td>Amount paid</td><td><%= money(asg.AmountPaid) %></td></tr>
+  <tr><td>Outstanding</td><td><%= money(asg.OutstandingAmount) %></td></tr>
+  <tr><td>Payment status</td><td><span class="<%= badge(asg.PaymentStatus) %>"><%= asg.PaymentStatus %></span></td></tr>
+  <tr><td>Progress</td><td><div class="progress"><span style="width: <%= asg.ProgressPercent %>%"></span></div> <%= asg.ProgressPercent %>%</td></tr>
+  <tr><td>Start / Due</td><td><%= date(asg.StartDate) %> / <%= date(asg.DueDate) %></td></tr>
+  <% if (asg.CompletedDate) { %><tr><td>Completed on</td><td><%= date(asg.CompletedDate) %></td></tr><% } %>
+</table>
+<% if (asg.Status === 'Active') { %>
+  <form class="inline" method="post" action="/assignments/<%= asg.AssignmentID %>/progress">
+    <input class="short" type="number" name="ProgressPercent" min="0" max="100" value="<%= asg.ProgressPercent %>" required>
+    <button>Update progress</button>
+  </form>
+  <form class="inline" method="post" action="/assignments/<%= asg.AssignmentID %>/status">
+    <input type="hidden" name="Status" value="Completed">
+    <button>Mark as completed</button>
+  </form>
+<% } %>
+
+<h2>Payments</h2>
+<table>
+  <tr><th>Date</th><th>Type</th><th>Method</th><th class="num">Amount</th><th class="num">Platform fee</th><th>Status</th></tr>
+  <% if (!payments.length) { %><tr><td colspan="6" class="muted">No payments yet.</td></tr><% } %>
+  <% payments.forEach(p => { %>
+  <tr>
+    <td class="nowrap"><%= date(p.PaymentDate) %></td><td><%= p.PaymentType %></td><td><%= p.PaymentMethod %></td>
+    <td class="num"><%= money(p.Amount) %></td><td class="num"><%= money(p.PlatformFee) %></td>
+    <td><span class="<%= badge(p.Status) %>"><%= p.Status %></span></td>
+  </tr>
+  <% }) %>
+</table>
+
+<% if (asg.Status !== 'Terminated') { %>
+<h3>Record a payment</h3>
+<form class="box" method="post" action="/assignments/<%= asg.AssignmentID %>/payments">
+  <div class="cols">
+    <label>Amount (USD) <input type="number" name="Amount" min="1" step="0.01" required></label>
+    <label>Type <select name="PaymentType"><option>Advance</option><option>Milestone</option><option>Final</option></select></label>
+    <label>Method <select name="PaymentMethod"><option>Card</option><option>Bank Transfer</option><option>PayPal</option><option>Wallet</option></select></label>
+  </div>
+  <button>Record payment</button>
+</form>
+<% } %>
+
+<h2>Reviews</h2>
+<table>
+  <tr><th>From</th><th>To</th><th>Rating</th><th>Comment</th><th>Date</th></tr>
+  <% if (!reviews.length) { %><tr><td colspan="5" class="muted">No reviews yet.</td></tr><% } %>
+  <% reviews.forEach(r => { %>
+  <tr>
+    <td><%= r.ReviewerName %></td><td><%= r.RevieweeName %></td>
+    <td class="stars nowrap"><%= '★'.repeat(r.Rating) %><%= '☆'.repeat(5 - r.Rating) %></td>
+    <td><%= r.Comment || '' %></td><td class="nowrap"><%= date(r.ReviewDate) %></td>
+  </tr>
+  <% }) %>
+</table>
+
+<h3>Write a review</h3>
+<form class="box" method="post" action="/assignments/<%= asg.AssignmentID %>/reviews">
+  <div class="cols">
+    <label>Reviewer
+      <select name="Reviewer"><option value="client">Client reviews freelancer</option><option value="freelancer">Freelancer reviews client</option></select>
+    </label>
+    <label>Rating <select name="Rating"><option>5</option><option>4</option><option>3</option><option>2</option><option>1</option></select></label>
+  </div>
+  <label>Comment <textarea name="Comment" rows="2" maxlength="1000"></textarea></label>
+  <button>Submit review</button>
+</form>
+<% } %>
+<%- include('../partials/footer') %>

@@ -1,0 +1,53 @@
+<%- include('../partials/header') %>
+<p class="small"><a href="/freelancers">&lt; Back to freelancers</a></p>
+<h1><%= f.FirstName %> <%= f.LastName %></h1>
+<p class="muted"><%= f.Headline %></p>
+
+<table class="summary">
+  <tr><td>Average rating</td><td><%= f.AvgRating !== null ? Number(f.AvgRating).toFixed(2) + ' / 5' : 'No reviews yet' %></td></tr>
+  <tr><td>Hourly rate</td><td><%= money(f.HourlyRate) %></td></tr>
+  <tr><td>Experience</td><td><%= f.ExperienceYears %> years</td></tr>
+  <tr><td>Availability</td><td><span class="<%= badge(f.AvailabilityStatus) %>"><%= f.AvailabilityStatus %></span></td></tr>
+  <tr><td>Location</td><td><%= f.City ? f.City + ', ' : '' %><%= f.Country %></td></tr>
+  <tr><td>Completed projects</td><td><%= f.CompletedAssignments %></td></tr>
+  <tr><td>Net earnings</td><td><%= money(f.NetEarnings) %></td></tr>
+</table>
+
+
+<h2>Account</h2>
+<form class="inline" method="post" action="/freelancers/<%= f.FreelancerID %>/account">
+  Account status: <span class="<%= badge(f.AccountStatus) %>"><%= f.AccountStatus %></span>
+  <select class="short-select" name="AccountStatus">
+    <option>Active</option><option>Suspended</option><option>Deactivated</option>
+  </select>
+  <button>Change</button>
+</form>
+
+<h2>Skills</h2>
+<table>
+  <tr><th>Skill</th><th>Category</th><th>Level</th><th class="num">Years</th></tr>
+  <% skills.forEach(s => { %><tr><td><%= s.SkillName %></td><td><%= s.CategoryName %></td><td><%= s.ProficiencyLevel %></td><td class="num"><%= s.YearsOfExperience %></td></tr><% }) %>
+</table>
+
+<h2>Services offered</h2>
+<table>
+  <tr><th>Service</th><th>Pricing</th><th class="num">Rate</th><th class="num">Delivery days</th></tr>
+  <% if (!services.length) { %><tr><td colspan="4" class="muted">None.</td></tr><% } %>
+  <% services.forEach(s => { %><tr><td><%= s.ServiceName %></td><td><%= s.PricingModel %></td><td class="num"><%= money(s.Rate) %></td><td class="num"><%= s.DeliveryDays %></td></tr><% }) %>
+</table>
+
+<h2>Projects</h2>
+<table>
+  <tr><th>Project</th><th class="num">Bid</th><th>Proposal</th><th>Project status</th></tr>
+  <% if (!work.length) { %><tr><td colspan="4" class="muted">None.</td></tr><% } %>
+  <% work.forEach(w => { %><tr><td><a href="/projects/<%= w.ProjectID %>"><%= w.Title %></a></td><td class="num"><%= money(w.BidAmount) %></td>
+    <td><span class="<%= badge(w.ProposalStatus) %>"><%= w.ProposalStatus %></span></td><td><span class="<%= badge(w.ProjectStatus) %>"><%= w.ProjectStatus %></span></td></tr><% }) %>
+</table>
+
+<h2>Reviews from clients</h2>
+<table>
+  <tr><th>Client</th><th>Rating</th><th>Comment</th><th>Date</th></tr>
+  <% if (!reviews.length) { %><tr><td colspan="4" class="muted">No reviews yet.</td></tr><% } %>
+  <% reviews.forEach(r => { %><tr><td><%= r.ClientName %></td><td class="stars nowrap"><%= '★'.repeat(r.Rating) %><%= '☆'.repeat(5 - r.Rating) %></td><td><%= r.Comment || '' %></td><td class="nowrap"><%= date(r.ReviewDate) %></td></tr><% }) %>
+</table>
+<%- include('../partials/footer') %>

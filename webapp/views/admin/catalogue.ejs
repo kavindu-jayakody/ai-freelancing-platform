@@ -1,0 +1,60 @@
+<%- include('../partials/header') %>
+<p class="small"><a href="/admin">&lt; Back to admin</a></p>
+<h1>Skills and Services</h1>
+
+<h2>AI categories</h2>
+<table>
+  <tr><th>Category</th><th>Description</th><th class="num">Skills</th><th class="num">Services</th></tr>
+  <% categories.forEach(c => { %>
+  <tr><td><%= c.CategoryName %></td><td><%= c.Description || '' %></td><td class="num"><%= c.Skills %></td><td class="num"><%= c.Services %></td></tr>
+  <% }) %>
+</table>
+
+<h2>AI skills</h2>
+<table>
+  <tr><th>Skill</th><th>Category</th><th class="num">Freelancers with this skill</th></tr>
+  <% skills.forEach(s => { %>
+  <tr><td><%= s.SkillName %></td><td><%= s.CategoryName %></td><td class="num"><%= s.Freelancers %></td></tr>
+  <% }) %>
+</table>
+
+<h3>Add a skill</h3>
+<form class="box" method="post" action="/admin/skills">
+  <div class="cols">
+    <label>Skill name <input name="SkillName" maxlength="80" required></label>
+    <label>Category
+      <select name="CategoryID" required>
+        <% categories.forEach(c => { %><option value="<%= c.CategoryID %>"><%= c.CategoryName %></option><% }) %>
+      </select>
+    </label>
+  </div>
+  <label>Description <input name="Description" maxlength="300"></label>
+  <button>Add skill</button>
+</form>
+
+<h2>AI services</h2>
+<table>
+  <tr><th>Service</th><th>Category</th><th class="num">Freelancers offering</th><th>Status</th><th></th></tr>
+  <% services.forEach(s => { %>
+  <tr>
+    <td><%= s.ServiceName %></td><td><%= s.CategoryName %></td><td class="num"><%= s.Freelancers %></td>
+    <td><span class="status <%= s.IsActive ? 'status-completed' : 'status-cancelled' %>"><%= s.IsActive ? 'Active' : 'Inactive' %></span></td>
+    <td><form class="inline" method="post" action="/admin/services/<%= s.ServiceID %>/toggle"><button><%= s.IsActive ? 'Deactivate' : 'Activate' %></button></form></td>
+  </tr>
+  <% }) %>
+</table>
+
+<h3>Add a service</h3>
+<form class="box" method="post" action="/admin/services">
+  <div class="cols">
+    <label>Service name <input name="ServiceName" maxlength="100" required></label>
+    <label>Category
+      <select name="CategoryID" required>
+        <% categories.forEach(c => { %><option value="<%= c.CategoryID %>"><%= c.CategoryName %></option><% }) %>
+      </select>
+    </label>
+  </div>
+  <label>Description <input name="Description" maxlength="400"></label>
+  <button>Add service</button>
+</form>
+<%- include('../partials/footer') %>

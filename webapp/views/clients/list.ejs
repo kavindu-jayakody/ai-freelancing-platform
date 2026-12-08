@@ -1,0 +1,19 @@
+<%- include('../partials/header') %>
+<h1>Clients</h1>
+<p><a class="button" href="/clients/new">Add a client</a></p>
+<table>
+  <tr><th>Client</th><th>Type</th><th>Industry</th><th>Rating</th><th class="num">Projects</th><th class="num">Completed</th><th class="num">Total paid</th><th class="num">Outstanding</th></tr>
+  <% clients.forEach(c => { %>
+  <tr>
+    <td><a href="/clients/<%= c.ClientID %>"><%= c.ClientName %></a></td>
+    <td><%= c.ClientType %></td>
+    <td><%= c.Industry %></td>
+    <td><%= c.AvgRating !== null ? Number(c.AvgRating).toFixed(2) : '-' %></td>
+    <td class="num"><%= c.ProjectsPosted %></td>
+    <td class="num"><%= c.CompletedProjects %></td>
+    <td class="num"><%= money(c.TotalPaid) %></td>
+    <td class="num"><%= money(c.TotalOutstanding) %></td>
+  </tr>
+  <% }) %>
+</table>
+<%- include('../partials/footer') %>

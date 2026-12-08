@@ -1,0 +1,44 @@
+<%- include('partials/header') %>
+<h1>Reports</h1>
+
+<h2>Revenue report</h2>
+<form class="box" method="get" action="/reports">
+  <div class="cols">
+    <label>From <input type="date" name="start" value="<%= start %>"></label>
+    <label>To <input type="date" name="end" value="<%= end %>"></label>
+  </div>
+  <button>Run report</button>
+</form>
+<% if (reportError) { %><p class="notice error"><%= reportError %></p><% } %>
+
+<h3>By month</h3>
+<table>
+  <tr><th>Month</th><th class="num">Payments</th><th class="num">Total paid</th><th class="num">Platform fees</th><th class="num">Paid to freelancers</th></tr>
+  <% if (!monthly.length) { %><tr><td colspan="5" class="muted">No payments in this period.</td></tr><% } %>
+  <% monthly.forEach(m => { %>
+  <tr><td><%= m.Year %>-<%= String(m.Month).padStart(2, '0') %></td><td class="num"><%= m.Payments %></td>
+    <td class="num"><%= money(m.GrossVolume) %></td><td class="num"><%= money(m.PlatformRevenue) %></td><td class="num"><%= money(m.PaidToFreelancers) %></td></tr>
+  <% }) %>
+  <% if (monthly.length) { %>
+  <tr><th>Total</th><th class="num"><%= totals.count %></th><th class="num"><%= money(totals.gross) %></th><th class="num"><%= money(totals.fees) %></th><th class="num"><%= money(totals.paid) %></th></tr>
+  <% } %>
+</table>
+
+<h3>By AI category</h3>
+<table>
+  <tr><th>Category</th><th class="num">Payments</th><th class="num">Total paid</th><th class="num">Platform fees</th></tr>
+  <% if (!byCategory.length) { %><tr><td colspan="4" class="muted">No data.</td></tr><% } %>
+  <% byCategory.forEach(c => { %>
+  <tr><td><%= c.CategoryName %></td><td class="num"><%= c.Payments %></td><td class="num"><%= money(c.GrossVolume) %></td><td class="num"><%= money(c.PlatformRevenue) %></td></tr>
+  <% }) %>
+</table>
+
+<h2>AI services report</h2>
+<table>
+  <tr><th>Category</th><th>Service</th><th class="num">Freelancers offering</th><th class="num">Projects</th><th class="num">Completed</th><th class="num">Total budget</th></tr>
+  <% services.forEach(s => { %>
+  <tr><td><%= s.CategoryName %></td><td><%= s.ServiceName %></td><td class="num"><%= s.FreelancersOffering %></td>
+    <td class="num"><%= s.ProjectsPosted %></td><td class="num"><%= s.ProjectsCompleted %></td><td class="num"><%= money(s.TotalBudget) %></td></tr>
+  <% }) %>
+</table>
+<%- include('partials/footer') %>

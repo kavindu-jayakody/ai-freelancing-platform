@@ -1,0 +1,37 @@
+<%- include('../partials/header') %>
+<h1>Admin</h1>
+<p class="admin-links">
+  <a class="button" href="/admin/catalogue">Skills and Services</a>
+  <a class="button" href="/freelancers/new">Add a freelancer</a>
+  <a class="button" href="/clients/new">Add a client</a>
+</p>
+
+<h2>Disputes</h2>
+<table>
+  <tr><th>#</th><th>Project</th><th>Type</th><th>Description</th><th>Raised by</th><th>Status</th><th>Admin</th><th>Update</th></tr>
+  <% disputes.forEach(d => { %>
+  <tr>
+    <td><%= d.DisputeID %></td>
+    <td><a href="/projects/<%= d.ProjectID %>"><%= d.Title %></a></td>
+    <td><%= d.DisputeType %></td>
+    <td class="small"><%= d.Description %><% if (d.Resolution) { %><br><i>Resolution: <%= d.Resolution %></i><% } %></td>
+    <td><%= d.RaisedByName %></td>
+    <td><span class="<%= badge(d.Status) %>"><%= d.Status %></span></td>
+    <td><%= d.AdminName || '-' %></td>
+    <td>
+      <% if (d.Status === 'Open' || d.Status === 'Under Review') { %>
+      <form method="post" action="/admin/disputes/<%= d.DisputeID %>">
+        <select name="AdminID" required>
+          <option value="">Admin</option>
+          <% admins.forEach(a => { %><option value="<%= a.AdminID %>" <%= a.AdminID === d.AdminID ? 'selected' : '' %>><%= a.FullName %></option><% }) %>
+        </select>
+        <input type="hidden" name="Status" value="Resolved">
+        <input name="Resolution" placeholder="Resolution" required>
+        <button>Resolve</button>
+      </form>
+      <% } %>
+    </td>
+  </tr>
+  <% }) %>
+</table>
+<%- include('../partials/footer') %>
